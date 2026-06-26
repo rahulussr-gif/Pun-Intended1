@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pun Intended — Member Portal</title>
+<style>
+:root{--brand:#1A3C5E;--brand-light:#2A5F8F;--brand-pale:#E8F0F8;--gold:#C9902A;--gold-pale:#FBF4E8;--surface:#F6F8FB;--white:#FFFFFF;--border:#DDE3EC;--text:#1A2332;--text-2:#4A5568;--text-3:#8A95A3;--success:#198754;--success-pale:#E8F5EE;--danger:#DC3545;--danger-pale:#FDEAEA;--warning:#E07B00;--warning-pale:#FFF3E0;--purple:#6B3FA0;--purple-pale:#F0EBF8;--radius:10px;--shadow:0 2px 8px rgba(26,60,94,0.08);--shadow-lg:0 4px 20px rgba(26,60,94,0.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--surface);color:var(--text);font-size:14px}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:232px;background:var(--brand);color:#fff;display:flex;flex-direction:column;z-index:100}
+.sidebar-logo{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,0.12)}
+.sidebar-logo .logo-icon{width:40px;height:40px;background:var(--gold);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;margin-bottom:8px}
+.sidebar-logo h1{font-size:15px;font-weight:800}
+.sidebar-logo .subtitle{font-size:10px;opacity:.55;margin-top:2px}
+.nav{flex:1;padding:10px 0;overflow-y:auto}
+.nav-section{padding:14px 18px 5px;font-size:10px;font-weight:600;opacity:.4;text-transform:uppercase;letter-spacing:.8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13px;cursor:pointer;color:rgba(255,255,255,.72);transition:all .15s;border-left:3px solid transparent}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav-item.active{color:#fff;background:rgba(255,255,255,.12);border-left-color:var(--gold)}
+.nav-item .icon{font-size:15px;width:18px;text-align:center}
+.sidebar-user{padding:12px 18px;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:10px}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.sidebar-user .uname{font-size:12px;font-weight:600}
+.sidebar-user .urole{font-size:10px;opacity:.5;margin-top:1px}
+.main{margin-left:232px;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:50;background:var(--white);border-bottom:1px solid var(--border);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow)}
+.topbar h2{font-size:16px;font-weight:700}
+.topbar .actions{display:flex;align-items:center;gap:8px}
+.btn{padding:7px 14px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--text);transition:all .15s;line-height:1}
+.btn:hover{background:var(--surface)}
+.btn-primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn-primary:hover{background:var(--brand-light)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-danger{background:var(--danger-pale);color:var(--danger);border-color:#f5c6ca}
+.btn-success{background:var(--success-pale);color:var(--success);border-color:#b8ddc9}
+.btn-purple{background:var(--purple-pale);color:var(--purple);border-color:#d5bef0}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.page{display:none;padding:22px 26px}
+.page.active{display:block}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-header{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-header h3{font-size:14px;font-weight:700}
+.card-body{padding:16px 18px}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.stat-label{font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px;font-weight:600;margin-bottom:4px}
+.stat-val{font-size:25px;font-weight:700;color:var(--brand)}
+.stat-sub{font-size:11px;color:var(--text-3);margin-top:2px}
+.stat-card.gold .stat-val{color:var(--gold)}
+.stat-card.danger .stat-val{color:var(--danger)}
+.stat-card.success .stat-val{color:var(--success)}
+.stat-card.purple .stat-val{color:var(--purple)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{padding:9px 13px;text-align:left;font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px;background:var(--surface);border-bottom:1px solid var(--border)}
+td{padding:10px 13px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--brand-pale)}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-online{background:var(--success-pale);color:var(--success)}
+.badge-offline{background:var(--brand-pale);color:var(--brand)}
+.badge-absent{background:var(--danger-pale);color:var(--danger)}
+.badge-paid{background:var(--success-pale);color:var(--success)}
+.badge-due{background:var(--danger-pale);color:var(--danger)}
+.badge-pending{background:var(--warning-pale);color:var(--warning)}
+.badge-brainstorm{background:var(--gold-pale);color:var(--gold)}
+.badge-deepdive{background:var(--brand-pale);color:var(--brand)}
+.badge-penalty{background:var(--purple-pale);color:var(--purple)}
+.badge-income{background:var(--success-pale);color:var(--success)}
+.badge-expense{background:var(--danger-pale);color:var(--danger)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{margin-bottom:13px}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:5px}
+.form-control{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;color:var(--text);outline:none;background:var(--white);transition:border .15s}
+.form-control:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-pale)}
+select.form-control{cursor:pointer}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:500;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:14px;width:500px;max-width:95vw;box-shadow:var(--shadow-lg);overflow:hidden}
+.modal-header{padding:15px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-size:15px;font-weight:700}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-3);line-height:1}
+.modal-body{padding:20px}
+.modal-footer{padding:13px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.notif{display:none;position:fixed;top:16px;right:20px;z-index:1000;padding:11px 18px;border-radius:9px;font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);color:#fff;animation:slideIn .25s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.notif.success{background:var(--success)}
+.notif.error{background:var(--danger)}
+.notif.warning{background:var(--warning)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day-header{text-align:center;font-size:11px;font-weight:700;color:var(--text-3);padding:6px 0}
+.cal-day{min-height:74px;padding:5px 6px;border-radius:7px;border:1px solid var(--border);background:var(--white);font-size:12px;cursor:pointer;transition:border-color .15s}
+.cal-day:hover{border-color:var(--brand)}
+.cal-day.other-month{opacity:.3}
+.cal-day .day-num{font-weight:700;font-size:13px;color:var(--text);margin-bottom:3px}
+.cal-day.today{border-color:var(--brand);background:var(--brand-pale)}
+.cal-day.today .day-num{color:var(--brand)}
+.cal-event{font-size:10px;background:var(--gold-pale);color:var(--gold);border-radius:3px;padding:1px 4px;margin-top:2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-event.meeting{background:var(--brand-pale);color:var(--brand)}
+.cal-event.deepdive{background:var(--purple-pale);color:var(--purple)}
+.member-row{display:flex;align-items:center;gap:9px}
+.m-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.att-btn-group{display:flex;gap:4px}
+.att-btn{padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--text-3);transition:all .12s}
+.att-btn.online.active{background:var(--success-pale);color:var(--success);border-color:#b8ddc9}
+.att-btn.offline.active{background:var(--brand-pale);color:var(--brand);border-color:#b3cce0}
+.att-btn.absent.active{background:var(--danger-pale);color:var(--danger);border-color:#f5c6ca}
+.session-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:15px 18px;margin-bottom:11px;box-shadow:var(--shadow)}
+.session-card h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.session-meta{display:flex;gap:12px;font-size:12px;color:var(--text-3);margin-bottom:8px;align-items:center;flex-wrap:wrap}
+.progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:3px;background:var(--gold);transition:width .4s}
+.role-board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.role-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-align:center;box-shadow:var(--shadow)}
+.role-card .rc-icon{font-size:28px;margin-bottom:6px}
+.role-card .rc-role{font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.role-card .rc-name{font-size:14px;font-weight:700;color:var(--brand)}
+.role-card .rc-term{font-size:10px;color:var(--text-3);margin-top:3px}
+.cat-sub{display:none;margin-top:8px;padding:10px 12px;background:var(--surface);border-radius:7px;border:1px solid var(--border)}
+.cat-sub.show{display:block}
+.search-wrap{position:relative}
+.search-wrap input{padding-left:32px}
+.search-wrap::before{content:"🔍";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none}
+.chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;border:1px solid var(--border);color:var(--text-2);cursor:pointer}
+.chip.selected{background:var(--brand);color:#fff;border-color:var(--brand)}
+.config-box{background:var(--brand-pale);border:1px solid #b3cce0;border-radius:10px;padding:18px 22px}
+.config-box h3{color:var(--brand);margin-bottom:6px;font-size:15px}
+.config-box p{color:var(--text-2);font-size:13px;margin-bottom:14px;line-height:1.6}
+.steps-list{counter-reset:steps}
+.steps-list li{counter-increment:steps;list-style:none;display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--text-2);margin-bottom:8px;line-height:1.5}
+.steps-list li::before{content:counter(steps);min-width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+code{background:#e2e8f0;padding:2px 6px;border-radius:4px;font-family:monospace;font-size:12px;color:var(--brand)}
+.fin-locked-msg{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center;gap:10px}
+.fin-locked-msg .lock-big{font-size:52px}
+.fin-locked-msg h3{font-size:18px;font-weight:700;color:var(--brand)}
+.fin-locked-msg p{font-size:13px;color:var(--text-2);max-width:340px;line-height:1.6}
+.due-card{background:var(--white);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.due-card-header{display:flex;align-items:center;justify-content:space-between;padding:13px 16px}
+
+/* ── LOGIN PAGE ── */
+.login-screen{position:fixed;inset:0;background:var(--brand);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
+.login-screen.hidden{display:none}
+.login-card{background:var(--white);border-radius:18px;width:100%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,0.3);overflow:hidden}
+.login-header{background:var(--brand);padding:28px 32px 24px;text-align:center}
+.login-header .logo-big{width:54px;height:54px;background:var(--gold);border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;margin-bottom:12px}
+.login-header h1{color:#fff;font-size:22px;font-weight:800;letter-spacing:0.3px}
+.login-header p{color:rgba(255,255,255,0.6);font-size:12px;margin-top:4px}
+.login-body{padding:28px 32px}
+.login-tabs{display:flex;background:var(--surface);border-radius:8px;padding:3px;margin-bottom:22px}
+.login-tab{flex:1;padding:8px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;border-radius:6px;color:var(--text-3);transition:all .15s}
+.login-tab.active{background:var(--white);color:var(--brand);box-shadow:var(--shadow)}
+.login-section{display:none}
+.login-section.active{display:block}
+.login-hint{font-size:11px;color:var(--text-3);margin-top:5px;line-height:1.5}
+.login-divider{text-align:center;font-size:11px;color:var(--text-3);margin:16px 0;position:relative}
+.login-divider::before,.login-divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border)}
+.login-divider::before{left:0}
+.login-divider::after{right:0}
+.login-error{background:var(--danger-pale);border:1px solid #f5c6ca;border-radius:7px;padding:9px 12px;font-size:12px;color:var(--danger);margin-bottom:12px;display:none}
+.login-success{background:var(--success-pale);border:1px solid #b8ddc9;border-radius:7px;padding:9px 12px;font-size:12px;color:var(--success);margin-bottom:12px;display:none}
+.user-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);border-radius:20px;padding:4px 10px 4px 4px;cursor:pointer}
+.user-pill-avatar{width:24px;height:24px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+.user-pill-name{font-size:12px;font-weight:600;color:#fff}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN SCREEN ═══════════ -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="logo-big">PI</div>
+      <h1>Pun Intended</h1>
+      <p>EO Forum — Member Portal</p>
+    </div>
+    <div class="login-body">
+      <div class="login-tabs">
+        <div class="login-tab active" id="tabLogin" onclick="switchLoginTab('login')">Sign In</div>
+        <div class="login-tab" id="tabRegister" onclick="switchLoginTab('register')">Create Account</div>
+      </div>
+
+      <!-- SIGN IN -->
+      <div class="login-section active" id="sectionLogin">
+        <div class="login-error" id="loginError"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="loginEmail" type="email" placeholder="your@email.com" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-control" id="loginPassword" type="password" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:4px;padding:10px" onclick="doLogin()">Sign In</button>
+        <div style="text-align:center;margin-top:14px">
+          <span style="font-size:12px;color:var(--text-3)">Don't have an account? </span>
+          <span style="font-size:12px;color:var(--brand);font-weight:600;cursor:pointer" onclick="switchLoginTab('register')">Create one</span>
+        </div>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="login-section" id="sectionRegister">
+        <div class="login-error" id="registerError"></div>
+        <div class="login-success" id="registerSuccess"></div>
+        <div class="two-col">
+          <div class="form-group"><label class="form-label">Full Name *</label><input class="form-control" id="regName" placeholder="Rahul Sharma"></div>
+          <div class="form-group"><label class="form-label">Email *</label><input class="form-control" id="regEmail" type="email" placeholder="rahul@example.com"></div>
+          <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="regPhone" placeholder="+91 98000 00000"></div>
+          <div class="form-group"><label class="form-label">Business / Company</label><input class="form-control" id="regBusiness" placeholder="Your company name"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Password *</label><input class="form-control" id="regPassword" type="password" placeholder="Min 6 characters"></div>
+        <div class="form-group"><label class="form-label">Confirm Password *</label><input class="form-control" id="regConfirm" type="password" placeholder="Repeat password" onkeydown="if(event.key==='Enter')doRegister()"></div>
+        <div style="background:var(--gold-pale);border:1px solid #e5c07a;border-radius:7px;padding:9px 12px;font-size:12px;color:var(--text-2);margin-bottom:14px">
+          <strong style="color:var(--gold)">Note:</strong> Your account will be created as a <strong>Member</strong>. Forum roles (Moderator, Finance Chair etc.) are assigned separately by the admin.
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:10px" onclick="doRegister()">Create Account</button>
+        <div style="text-align:center;margin-top:14px">
+          <span style="font-size:12px;color:var(--text-3)">Already have an account? </span>
+          <span style="font-size:12px;color:var(--brand);font-weight:600;cursor:pointer" onclick="switchLoginTab('login')">Sign in</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<!-- FIN LOGIN -->
+<div class="modal-overlay" id="finLoginModal">
+  <div class="modal" style="width:400px">
+    <div class="modal-header"><h3>🔐 Finance Chair Access</h3><button class="modal-close" onclick="closeModal('finLoginModal')">✕</button></div>
+    <div class="modal-body" style="text-align:center;padding:28px 24px">
+      <div style="font-size:44px;margin-bottom:12px">🏦</div>
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:20px;line-height:1.6">This section is restricted to the <strong>Finance Chair — Yash Jhawar</strong>. Enter your PIN to proceed.</p>
+      <div class="form-group" style="text-align:left"><label class="form-label">Finance Chair PIN</label><input class="form-control" id="finPin" type="password" placeholder="Enter PIN" maxlength="6" onkeydown="if(event.key==='Enter')verifyFinPin()"></div>
+      <div id="finPinError" style="color:var(--danger);font-size:12px;margin-top:6px;display:none">Incorrect PIN. Try again.</div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal('finLoginModal')">Cancel</button><button class="btn btn-primary" onclick="verifyFinPin()">Unlock</button></div>
+  </div>
+</div>
+
+<!-- PIN CHANGE -->
+<div class="modal-overlay" id="pinChangeModal">
+  <div class="modal" style="width:380px">
+    <div class="modal-header"><h3>Change Finance PIN</h3><button class="modal-close" onclick="closeModal('pinChangeModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Current PIN</label><input class="form-control" id="pcOld" type="password"></div>
+      <div class="form-group"><label class="form-label">New PIN (4–6 digits)</label><input class="form-control" id="pcNew" type="password" maxlength="6"></div>
+      <div class="form-group"><label class="form-label">Confirm New PIN</label><input class="form-control" id="pcConfirm" type="password" maxlength="6"></div>
+      <div id="pcError" style="color:var(--danger);font-size:12px;display:none"></div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal('pinChangeModal')">Cancel</button><button class="btn btn-primary" onclick="changePin()">Update PIN</button></div>
+  </div>
+</div>
+
+<!-- CONFIG -->
+<div class="modal-overlay" id="configModal">
+  <div class="modal" style="width:580px">
+    <div class="modal-header"><h3>⚙️ Google Sheets Setup</h3><button class="modal-close" onclick="closeModal('configModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="config-box">
+        <h3>Connect your Google Sheet</h3>
+        <p>One-time setup to use Google Sheets as your database.</p>
+        <ol class="steps-list">
+          <li>Create a Google Sheet. Note its ID from the URL.</li>
+          <li>Extensions → Apps Script → paste the backend code → Deploy as Web App (access: Anyone) → copy URL.</li>
+          <li>Create sheets: <code>Members</code> <code>Attendance</code> <code>Sessions</code> <code>Calendar</code> <code>Accounts</code></li>
+          <li>Paste the Web App URL below and save.</li>
+        </ol>
+      </div>
+      <div style="margin-top:14px">
+        <div class="form-group"><label class="form-label">Apps Script URL</label><input class="form-control" id="cfApiUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
+        <div class="form-group"><label class="form-label">Forum Name</label><input class="form-control" id="cfForumName" value="Pun Intended"></div>
+        <div style="background:var(--surface);border-radius:8px;padding:12px;margin-top:8px">
+          <strong style="font-size:12px;color:var(--text-2)">Apps Script Code:</strong>
+          <pre id="scriptCode" style="font-size:10px;margin-top:8px;color:var(--text-2);white-space:pre-wrap;line-height:1.5;max-height:150px;overflow-y:auto"></pre>
+          <button class="btn btn-sm" style="margin-top:8px" onclick="copyScript()">Copy Script</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal('configModal')">Cancel</button><button class="btn btn-primary" onclick="saveConfig()">Save & Connect</button></div>
+  </div>
+</div>
+
+<!-- ADD MEMBER -->
+<div class="modal-overlay" id="memberModal">
+  <div class="modal">
+    <div class="modal-header"><h3 id="memberModalTitle">Add Member</h3><button class="modal-close" onclick="closeModal('memberModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="two-col">
+        <div class="form-group"><label class="form-label">Full Name *</label><input class="form-control" id="mName"></div>
+        <div class="form-group"><label class="form-label">Email *</label><input class="form-control" id="mEmail" type="email"></div>
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="mPhone"></div>
+        <div class="form-group"><label class="form-label">Business</label><input class="form-control" id="mBusiness"></div>
+        <div class="form-group"><label class="form-label">Join Date</label><input class="form-control" id="mJoin" type="date"></div>
+        <div class="form-group"><label class="form-label">Status</label><select class="form-control" id="mStatus"><option>Active</option><option>Inactive</option><option>Alumni</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal('memberModal')">Cancel</button><button class="btn btn-primary" onclick="saveMember()">Save Member</button></div>
+  </div>
+</div>
+
+<!-- ADD SESSION -->
+<div class="modal-overlay" id="sessionModal">
+  <div class="modal">
+    <div class="modal-header"><h3>Add Session</h3><button class="modal-close" onclick="closeModal('sessionModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Session Title *</label><input class="form-control" id="sTitle"></div>
+      <div class="two-col">
+        <div class="form-group"><label class="form-label">Type</label><select class="form-control" id="sType"><option>Brainstorming</option><option>Deep Dive</option><option>Forum Meeting</option><option>Guest Session</option><option>Workshop</option></select></div>
+        <div class="form-group"><label class="form-label">Date *</label><input class="form-control" id="sDate" type="date"></div>
+        <div class="form-group"><label class="form-label">Time</label><input class="form-control" id="sTime" type="time" value="10:00"></div>
+        <div class="form-group"><label class="form-label">Venue</label><input class="form-control" id="sVenue"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Facilitator</label><input class="form-control" id="sFacilitator"></div>
+      <div class="form-group"><label class="form-label">Description / Agenda</label><textarea class="form-control" id="sDesc" rows="3"></textarea></div>
+      <div class="form-group"><label class="form-label">Key Takeaways</label><textarea class="form-control" id="sTakeaway" rows="2"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal('sessionModal')">Cancel</button><button class="btn btn-primary" onclick="saveSession()">Save Session</button></div>
+  </div>
+</div>
+
+<!-- ADD TRANSACTION -->
+<div class="modal-overlay" id="txnModal">
+  <div class="modal" style="width:540px">
+    <div class="modal-header"><h3>Add Transaction</h3><button class="modal-close" onclick="closeModal('txnModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="two-col">
+        <div class="form-group"><label class="form-label">Type</label>
+          <select class="form-control" id="txType"><option value="Income">Income / Collection</option><option value="Expense">Expense</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Amount (Rs.) *</label><input class="form-control" id="txAmount" type="number"></div>
+        <div class="form-group"><label class="form-label">Date *</label><input class="form-control" id="txDate" type="date"></div>
+        <div class="form-group"><label class="form-label">Category</label>
+          <select class="form-control" id="txCategory" onchange="handleTxCatChange()">
+            <optgroup label="Income"><option value="Meeting Fee">Meeting Fee</option><option value="Event Fee">Event Fee</option><option value="Penalty">Penalty</option><option value="Donation">Donation</option><option value="Other Income">Other Income</option></optgroup>
+            <optgroup label="Expense"><option value="Venue">Venue</option><option value="Catering">Catering</option><option value="Travel">Travel</option><option value="Materials">Materials</option><option value="Miscellaneous">Miscellaneous</option></optgroup>
+          </select>
+        </div>
+      </div>
+      <!-- Penalty sub-cat -->
+      <div id="penaltyBlock" class="cat-sub" style="margin-bottom:13px">
+        <label class="form-label">Penalty Sub-category</label>
+        <select class="form-control" id="txPenaltySub" onchange="document.getElementById('penaltyOtherBlock').style.display=this.value==='Any Other'?'block':'none'">
+          <option value="Late">Late — arrived after time</option>
+          <option value="Absent">Absent — missed session</option>
+          <option value="Any Other">Any Other</option>
+        </select>
+        <div id="penaltyOtherBlock" style="display:none;margin-top:8px">
+          <label class="form-label">Specify reason</label>
+          <input class="form-control" id="txPenaltyOther" placeholder="Describe the penalty reason...">
+        </div>
+      </div>
+      <!-- Meeting Fee session link -->
+      <div id="mfeeSessionBlock" class="cat-sub show" style="margin-bottom:13px">
+        <label class="form-label">Link to Session</label>
+        <select class="form-control" id="txSessionLink"><option value="">— Select session —</option></select>
+        <div style="font-size:11px;color:var(--text-3);margin-top:5px">Linking a session lets the app track which meetings are paid per member.</div>
+      </div>
+      <div class="form-group"><label class="form-label">Member</label>
+        <select class="form-control" id="txMember"><option value="">— Select member —</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Description</label><input class="form-control" id="txDesc"></div>
+      <div class="form-group"><label class="form-label">Reference / Receipt No.</label><input class="form-control" id="txRef"></div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal('txnModal')">Cancel</button><button class="btn btn-primary" onclick="saveTransaction()">Save Transaction</button></div>
+  </div>
+</div>
+
+<!-- CALENDAR EVENT -->
+<div class="modal-overlay" id="calModal">
+  <div class="modal">
+    <div class="modal-header"><h3>Add Calendar Event</h3><button class="modal-close" onclick="closeModal('calModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Event Title *</label><input class="form-control" id="evTitle"></div>
+      <div class="two-col">
+        <div class="form-group"><label class="form-label">Date *</label><input class="form-control" id="evDate" type="date"></div>
+        <div class="form-group"><label class="form-label">Type</label><select class="form-control" id="evType"><option>Forum Meeting</option><option>Brainstorming</option><option>Deep Dive</option><option>Social</option><option>Conference</option><option>Holiday</option><option>Other</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea class="form-control" id="evNotes" rows="2"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal('calModal')">Cancel</button><button class="btn btn-primary" onclick="saveCalEvent()">Add Event</button></div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="modal-overlay" id="notifModal">
+  <div class="modal">
+    <div class="modal-header"><h3>Send Due Notice</h3><button class="modal-close" onclick="closeModal('notifModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">To</label><input class="form-control" id="notifTo" readonly></div>
+      <div class="form-group"><label class="form-label">Subject</label><input class="form-control" id="notifSubject"></div>
+      <div class="form-group"><label class="form-label">Message</label><textarea class="form-control" id="notifMsg" rows="6"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal('notifModal')">Cancel</button><button class="btn btn-primary" onclick="sendNotification()">Send via Apps Script</button></div>
+  </div>
+</div>
+
+<!-- ATTENDANCE -->
+<div class="modal-overlay" id="attDetailModal">
+  <div class="modal" style="width:560px">
+    <div class="modal-header"><h3 id="attDetailTitle">Mark Attendance</h3><button class="modal-close" onclick="closeModal('attDetailModal')">✕</button></div>
+    <div class="modal-body"><div id="attDetailContent"></div></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal('attDetailModal')">Close</button><button class="btn btn-primary" onclick="saveAttendance()">Save Attendance</button></div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">PI</div>
+    <h1>Pun Intended</h1>
+    <div class="subtitle">EO Forum — Member Portal</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">📊</span> Dashboard</div>
+    <div class="nav-item" onclick="showPage('members',this)"><span class="icon">👥</span> Members</div>
+    <div class="nav-item" onclick="showPage('roles',this)"><span class="icon">🎭</span> Forum Roles</div>
+    <div class="nav-item" onclick="showPage('attendance',this)"><span class="icon">✅</span> Attendance</div>
+    <div class="nav-section">Sessions</div>
+    <div class="nav-item" onclick="showPage('sessions',this)"><span class="icon">💡</span> Sessions & Talks</div>
+    <div class="nav-section">Planning</div>
+    <div class="nav-item" onclick="showPage('calendar',this)"><span class="icon">📅</span> Yearly Calendar</div>
+    <div class="nav-section">Finance</div>
+    <div class="nav-item" onclick="goAccounts(this)"><span class="icon">💰</span> Accounts</div>
+    <div class="nav-item" onclick="showPage('dues',this)"><span class="icon">🔔</span> Dues & Alerts</div>
+    <div class="nav-section">Admin</div>
+    <div class="nav-item" onclick="showPage('settings',this)"><span class="icon">⚙️</span> Settings</div>
+  </nav>
+  <div class="sidebar-user" id="sidebarUserArea" onclick="showUserMenu()" style="cursor:pointer" title="Click to sign out">
+    <div class="user-avatar" id="sidebarAvatar">?</div>
+    <div style="flex:1;min-width:0">
+      <div class="uname" id="sidebarUserName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+      <div class="urole" id="sidebarUserRole">EO Forum</div>
+    </div>
+    <span style="font-size:10px;opacity:.5">▲</span>
+  </div>
+  <!-- User menu -->
+  <div id="userMenu" style="display:none;position:absolute;bottom:72px;left:12px;right:12px;background:var(--white);border-radius:10px;box-shadow:var(--shadow-lg);overflow:hidden;z-index:200">
+    <div id="userMenuProfile" style="padding:12px 14px;border-bottom:1px solid var(--border)">
+      <div style="font-size:13px;font-weight:700;color:var(--text)" id="menuUserName">—</div>
+      <div style="font-size:11px;color:var(--text-3)" id="menuUserEmail">—</div>
+      <div style="font-size:11px;color:var(--brand);font-weight:600;margin-top:2px" id="menuUserRole">—</div>
+    </div>
+    <div style="padding:6px 0">
+      <div onclick="openEditProfile()" style="padding:9px 14px;font-size:13px;cursor:pointer;color:var(--text);display:flex;align-items:center;gap:8px" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background=''">✏️ Edit Profile</div>
+      <div onclick="doLogout()" style="padding:9px 14px;font-size:13px;cursor:pointer;color:var(--danger);display:flex;align-items:center;gap:8px" onmouseover="this.style.background='var(--danger-pale)'" onmouseout="this.style.background=''">🚪 Sign Out</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <h2 id="pageTitle">Dashboard</h2>
+    <div class="actions">
+      <button class="btn btn-sm" onclick="openModal('configModal')">⚙️ Setup</button>
+      <button class="btn btn-sm btn-primary" onclick="syncData()">🔄 Sync</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Active Members</div><div class="stat-val" id="dash-members">—</div></div>
+      <div class="stat-card gold"><div class="stat-label">Total Collected</div><div class="stat-val" id="dash-collected">Rs.—</div><div class="stat-sub">this year</div></div>
+      <div class="stat-card danger"><div class="stat-label">Outstanding Dues</div><div class="stat-val" id="dash-dues">Rs.—</div></div>
+      <div class="stat-card success"><div class="stat-label">Sessions Held</div><div class="stat-val" id="dash-sessions">—</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><h3>Recent Attendance</h3></div>
+        <div class="card-body" id="dash-att-list"><div style="color:var(--text-3);font-size:13px">No records yet.</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Upcoming Events</h3></div>
+        <div class="card-body" id="dash-events-list"><div style="color:var(--text-3);font-size:13px">No upcoming events.</div></div>
+      </div>
+    </div>
+    <div style="margin-top:16px" class="card">
+      <div class="card-header"><h3>Members with Outstanding Meeting Fees</h3><button class="btn btn-sm btn-danger" onclick="notifyAllDue()">Notify All</button></div>
+      <div class="card-body" id="dash-due-list"></div>
+    </div>
+  </div>
+
+  <!-- MEMBERS -->
+  <div class="page" id="page-members">
+    <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center">
+      <div class="search-wrap" style="flex:1"><input class="form-control" id="memberSearch" placeholder="Search by name, business or email..." oninput="renderMembers()"></div>
+      <select class="form-control" style="width:140px" id="memberFilter" onchange="renderMembers()"><option value="">All Status</option><option>Active</option><option>Inactive</option><option>Alumni</option></select>
+      <button class="btn btn-primary" onclick="openAddMember()">+ Add Member</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Member</th><th>Business</th><th>Forum Role</th><th>Join Date</th><th>Meeting Dues</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="membersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORUM ROLES -->
+  <div class="page" id="page-roles">
+    <div style="background:var(--gold-pale);border:1px solid #e5c07a;border-radius:10px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;gap:12px">
+      <span style="font-size:24px">🏛️</span>
+      <div>
+        <div style="font-weight:700;font-size:14px;color:var(--gold)">Current Office Bearers — Term 2026–27</div>
+        <div style="font-size:12px;color:var(--text-2);margin-top:2px">Valid from <strong>1 July 2026</strong> to <strong>30 June 2027</strong>. Update annually in Settings.</div>
+      </div>
+    </div>
+    <div class="role-board" id="roleBoardGrid"></div>
+    <div style="margin-top:20px" class="card">
+      <div class="card-header"><h3>Role Responsibilities</h3></div>
+      <div class="card-body"><table><thead><tr><th>Role</th><th>Member</th><th>Key Responsibility</th></tr></thead><tbody id="roleTableBody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ATTENDANCE -->
+  <div class="page" id="page-attendance">
+    <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center">
+      <select class="form-control" style="width:240px" id="attSession" onchange="renderAttendance()"><option value="">— Select Session —</option></select>
+      <button class="btn btn-primary" onclick="openMarkAttendance()">+ Mark Attendance</button>
+      <button class="btn" onclick="exportAttendance()">⬇ Export</button>
+    </div>
+    <div class="two-col" style="margin-bottom:14px">
+      <div class="card"><div class="card-body">
+        <div class="stat-label">Attendance Rate</div>
+        <div class="stat-val" id="att-rate" style="color:var(--success)">—</div>
+        <div class="progress-bar"><div class="progress-fill" id="att-progress" style="background:var(--success);width:0"></div></div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <div class="stat-label">Session Summary</div>
+        <div id="att-summary" style="font-size:13px;color:var(--text-2);margin-top:6px">Select a session to see summary.</div>
+      </div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3 id="attTableTitle">All Attendance Records</h3></div>
+      <div class="table-wrap"><table><thead><tr><th>Member</th><th>Session</th><th>Date</th><th>Mode</th></tr></thead><tbody id="attendanceTbody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- SESSIONS -->
+  <div class="page" id="page-sessions">
+    <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap">
+      <span class="chip selected" data-filter="" onclick="filterSessions(this,'')">All</span>
+      <span class="chip" data-filter="Brainstorming" onclick="filterSessions(this,'Brainstorming')">💡 Brainstorming</span>
+      <span class="chip" data-filter="Deep Dive" onclick="filterSessions(this,'Deep Dive')">🔬 Deep Dive</span>
+      <span class="chip" data-filter="Forum Meeting" onclick="filterSessions(this,'Forum Meeting')">📋 Forum Meeting</span>
+      <span class="chip" data-filter="Guest Session" onclick="filterSessions(this,'Guest Session')">🎤 Guest</span>
+      <span class="chip" data-filter="Workshop" onclick="filterSessions(this,'Workshop')">🛠 Workshop</span>
+      <button class="btn btn-primary" style="margin-left:auto" onclick="openModal('sessionModal')">+ Add Session</button>
+    </div>
+    <div id="sessionsList"></div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="page" id="page-calendar">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+      <button class="btn" onclick="changeMonth(-1)">‹ Prev</button>
+      <h3 style="flex:1;text-align:center;font-size:18px" id="calMonthLabel">—</h3>
+      <button class="btn" onclick="changeMonth(1)">Next ›</button>
+      <button class="btn btn-primary" onclick="openModal('calModal')">+ Add Event</button>
+    </div>
+    <div class="card"><div class="card-body">
+      <div class="cal-grid" id="calHeader"></div>
+      <div class="cal-grid" id="calBody" style="margin-top:6px"></div>
+    </div></div>
+    <div style="margin-top:16px"><h3 style="font-size:14px;font-weight:700;margin-bottom:10px">Upcoming Events</h3><div id="upcomingList"></div></div>
+  </div>
+
+  <!-- ACCOUNTS -->
+  <div class="page" id="page-accounts">
+    <div id="accLockedView" class="card fin-locked-msg">
+      <div class="lock-big">🔐</div>
+      <h3>Finance Chair Access Required</h3>
+      <p>This section is restricted to the Finance Chair (<strong>Yash Jhawar</strong>). Enter your PIN to view and manage accounts.</p>
+      <button class="btn btn-primary" style="margin-top:8px" onclick="openModal('finLoginModal')">Enter PIN to Unlock</button>
+    </div>
+    <div id="accUnlockedView" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div style="background:var(--success-pale);border:1px solid #b8ddc9;border-radius:8px;padding:8px 14px;font-size:13px;color:var(--success);font-weight:600">🔓 Logged in as Finance Chair — Yash Jhawar</div>
+        <button class="btn btn-sm btn-danger" onclick="lockAccounts()">🔒 Lock</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card success"><div class="stat-label">Total Income</div><div class="stat-val" id="acc-income">Rs.0</div></div>
+        <div class="stat-card danger"><div class="stat-label">Total Expenses</div><div class="stat-val" id="acc-expense">Rs.0</div></div>
+        <div class="stat-card gold"><div class="stat-label">Net Balance</div><div class="stat-val" id="acc-balance">Rs.0</div></div>
+        <div class="stat-card purple"><div class="stat-label">Meeting Fees Collected</div><div class="stat-val" id="acc-mfee">Rs.0</div><div class="stat-sub">Rs.2,500 x sessions x members</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:13px;flex-wrap:wrap;align-items:center">
+        <select class="form-control" style="width:160px" id="txFilter" onchange="renderTransactions()"><option value="">All Types</option><option value="Income">Income</option><option value="Expense">Expense</option></select>
+        <select class="form-control" style="width:180px" id="txCatFilter" onchange="renderTransactions()">
+          <option value="">All Categories</option>
+          <option>Meeting Fee</option><option>Event Fee</option><option>Penalty</option><option>Donation</option><option>Other Income</option>
+          <option>Venue</option><option>Catering</option><option>Travel</option><option>Materials</option><option>Miscellaneous</option>
+        </select>
+        <button class="btn btn-primary" onclick="openTxnModal()">+ Add Transaction</button>
+        <button class="btn" onclick="exportAccounts()">⬇ Export</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Detail</th><th>Member</th><th>Description</th><th>Amount</th><th>Ref</th><th></th></tr></thead>
+          <tbody id="txnTbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DUES -->
+  <div class="page" id="page-dues">
+    <div class="stats-row" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat-card danger"><div class="stat-label">Members with Dues</div><div class="stat-val" id="due-count">0</div></div>
+      <div class="stat-card danger"><div class="stat-label">Total Outstanding</div><div class="stat-val" id="due-total">Rs.0</div></div>
+      <div class="stat-card success"><div class="stat-label">Fully Up to Date</div><div class="stat-val" id="due-paid">0</div><div class="stat-sub">members</div></div>
+      <div class="stat-card gold"><div class="stat-label">Meeting Fee</div><div class="stat-val">Rs.2,500</div><div class="stat-sub">per member per session</div></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:13px">
+      <button class="btn btn-danger" onclick="notifyAllDue()">🔔 Notify All with Dues</button>
+    </div>
+    <div id="duesList"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="two-col">
+      <div class="card"><div class="card-body">
+        <h3 style="margin-bottom:14px;font-size:15px">Forum Settings</h3>
+        <div class="form-group"><label class="form-label">Forum Name</label><input class="form-control" id="setForumName" value="Pun Intended"></div>
+        <div class="form-group"><label class="form-label">Admin Email</label><input class="form-control" id="setAdminEmail" type="email"></div>
+        <div class="form-group"><label class="form-label">Meeting Fee (Rs.) per member per session</label><input class="form-control" id="setFee" type="number" value="2500"><div style="font-size:11px;color:var(--text-3);margin-top:4px">Charged to all active members for every session.</div></div>
+        <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <h3 style="margin-bottom:14px;font-size:15px">Google Sheets Connection</h3>
+        <div class="form-group"><label class="form-label">Apps Script URL</label><input class="form-control" id="setApiUrl"></div>
+        <div style="margin-top:10px;padding:10px;background:var(--surface);border-radius:8px;font-size:12px;color:var(--text-2)"><strong>Status:</strong> <span id="connStatus">Not configured</span></div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn btn-primary" onclick="testConnection()">Test Connection</button>
+          <button class="btn" onclick="openModal('configModal')">Setup Guide</button>
+        </div>
+      </div></div>
+    </div>
+    <div style="margin-top:16px" class="card"><div class="card-body">
+      <h3 style="margin-bottom:4px;font-size:15px">🔐 Finance Chair PIN</h3>
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:14px;line-height:1.5">Protects the Accounts section. Only Yash Jhawar should know this PIN.</p>
+      <button class="btn btn-purple" onclick="openModal('pinChangeModal')">Change Finance PIN</button>
+    </div></div>
+    <div style="margin-top:16px" class="card"><div class="card-body">
+      <h3 style="margin-bottom:4px;font-size:15px">🎭 Annual Role Assignments</h3>
+      <p style="font-size:12px;color:var(--text-3);margin-bottom:14px">Update every year when new office bearers are elected.</p>
+      <div id="roleEditGrid"></div>
+      <button class="btn btn-primary" style="margin-top:12px" onclick="saveRoles()">Save Role Assignments</button>
+    </div></div>
+    <div style="margin-top:16px" class="card"><div class="card-body">
+      <h3 style="margin-bottom:12px;font-size:15px">Data Management</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="syncData()">📥 Sync from Sheet</button>
+        <button class="btn" onclick="exportAll()">📤 Export All</button>
+        <button class="btn btn-danger" onclick="clearLocalData()">🗑 Clear Local Data</button>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<script>
+const APPS_SCRIPT = `function doGet(e){return h(e)}function doPost(e){return h(e)}function h(e){var p=e.parameter,ss=SpreadsheetApp.getActiveSpreadsheet(),r={};try{if(p.action==='read'){var s=ss.getSheetByName(p.sheet);r={success:true,data:s?s.getDataRange().getValues():[]}}else if(p.action==='append'){var s=ss.getSheetByName(p.sheet)||ss.insertSheet(p.sheet);s.appendRow(JSON.parse(p.row));r={success:true}}else if(p.action==='sendMail'){GmailApp.sendEmail(p.to,p.subject,p.body);r={success:true}}else if(p.action==='ping'){r={success:true,message:'Connected!'}}}catch(e){r={success:false,error:e.toString()}}return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON)}`;
+document.getElementById('scriptCode').textContent = APPS_SCRIPT;
+
+const DEFAULT_ROLES = [
+  {key:'moderator',icon:'🎙️',role:'Moderator',name:'Saket Singh',resp:'Leads forum meetings, manages agenda and time'},
+  {key:'modElect',icon:'🌟',role:'Moderator Elect',name:'Rahul Agrawal',resp:'Supports Moderator, prepares to lead next term'},
+  {key:'financeChair',icon:'💰',role:'Finance Chair',name:'Yash Jhawar',resp:'Manages meeting fee collections, expenses and accounts'},
+  {key:'retreatChair',icon:'🏕️',role:'Retreat Chair',name:'Bhavya Rajgarhia',resp:'Plans and organises forum retreats and off-sites'},
+  {key:'socialChair',icon:'🎉',role:'Social Chair',name:'Akash Adukia',resp:'Coordinates social events and member bonding'},
+  {key:'processObserver',icon:'🔍',role:'Process Observer',name:'Rahul Agrawal',resp:'Observes and ensures forum process standards'},
+  {key:'timeKeeper',icon:'⏱️',role:'Time Keeper',name:'Bhavya Rajgarhia',resp:'Tracks session time and keeps meetings on schedule'},
+];
+
+let S = {
+  apiUrl:'', forumName:'Pun Intended', adminEmail:'', meetingFee:2500,
+  members:[], attendance:[], sessions:[], calEvents:[], transactions:[],
+  currentMonth:new Date().getMonth(), currentYear:new Date().getFullYear(),
+  sessionFilter:'', editMemberId:null,
+  finUnlocked:false, finPin:'YJ2627', users:[], currentUser:null,
+  roles:JSON.parse(JSON.stringify(DEFAULT_ROLES))
+};
+
+function loadState(){
+  try{
+    const sv=localStorage.getItem('punIntended_v3');
+    if(sv){const d=JSON.parse(sv);Object.assign(S,d);if(!S.roles||!S.roles.length)S.roles=JSON.parse(JSON.stringify(DEFAULT_ROLES));}
+  }catch(e){}
+  ['members','attendance','sessions','calEvents','transactions'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[];});
+  S.finUnlocked=false;
+  if(!Array.isArray(S.users))S.users=[];
+}
+
+function saveState(){
+  const sv=Object.assign({},S,{finUnlocked:false});
+  localStorage.setItem('punIntended_v3',JSON.stringify(sv));
+}
+
+const PAGE_TITLES={dashboard:'Dashboard',members:'Members',roles:'Forum Roles',attendance:'Attendance',sessions:'Sessions & Talks',calendar:'Yearly Calendar',accounts:'Accounts',dues:'Dues & Alerts',settings:'Settings'};
+
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  document.getElementById('pageTitle').textContent=PAGE_TITLES[id]||id;
+  ({dashboard:renderDashboard,members:renderMembers,roles:renderRoles,attendance:renderAttendance,sessions:renderSessions,calendar:renderCalendar,accounts:renderAccounts,dues:renderDues,settings:renderSettings})[id]?.();
+}
+
+function goAccounts(el){showPage('accounts',el);}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function notify(msg,type='success'){
+  const el=document.getElementById('notif');
+  el.textContent=msg;el.className='notif '+type;el.style.display='block';
+  clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3200);
+}
+
+// --- FINANCE AUTH ---
+function verifyFinPin(){
+  const pin=document.getElementById('finPin').value.trim();
+  const err=document.getElementById('finPinError');
+  if(pin===S.finPin){S.finUnlocked=true;document.getElementById('finPin').value='';err.style.display='none';closeModal('finLoginModal');renderAccounts();notify('Accounts unlocked');}
+  else{err.style.display='block';document.getElementById('finPin').value='';document.getElementById('finPin').focus();}
+}
+function lockAccounts(){S.finUnlocked=false;renderAccounts();notify('Accounts locked.','warning');}
+function changePin(){
+  const o=document.getElementById('pcOld').value.trim(),n=document.getElementById('pcNew').value.trim(),c=document.getElementById('pcConfirm').value.trim();
+  const e=document.getElementById('pcError');e.style.display='none';
+  if(o!==S.finPin){e.textContent='Current PIN incorrect.';e.style.display='block';return;}
+  if(n.length<4){e.textContent='PIN must be at least 4 digits.';e.style.display='block';return;}
+  if(n!==c){e.textContent='PINs do not match.';e.style.display='block';return;}
+  S.finPin=n;saveState();closeModal('pinChangeModal');['pcOld','pcNew','pcConfirm'].forEach(i=>document.getElementById(i).value='');notify('Finance PIN updated!');
+}
+
+// --- API ---
+async function apiCall(params){
+  if(!S.apiUrl){notify('Configure Google Sheets URL first.','warning');return null;}
+  try{const r=await fetch(S.apiUrl+'?'+new URLSearchParams(params).toString());return await r.json();}
+  catch(e){notify('API error: '+e.message,'error');return null;}
+}
+async function syncData(){
+  if(!S.apiUrl){openModal('configModal');return;}
+  notify('Syncing...','warning');
+  await syncSheet('Members','members',r=>r[0]?{id:r[0],name:r[1],email:r[2],phone:r[3],business:r[4],joinDate:r[5],status:r[6]||'Active'}:null);
+  await syncSheet('Attendance','attendance',r=>r[0]?{id:r[0],memberId:r[1],sessionId:r[2],date:r[3],mode:r[4]}:null);
+  await syncSheet('Sessions','sessions',r=>r[0]?{id:r[0],title:r[1],type:r[2],date:r[3],time:r[4],venue:r[5],facilitator:r[6],desc:r[7],takeaway:r[8]}:null);
+  await syncSheet('Calendar','calEvents',r=>r[0]?{id:r[0],title:r[1],date:r[2],type:r[3],notes:r[4]}:null);
+  await syncSheet('Accounts','transactions',r=>r[0]?{id:r[0],type:r[1],amount:+r[2]||0,date:r[3],category:r[4],subCat:r[5]||'',memberId:r[6]||'',sessionId:r[7]||'',party:r[8],desc:r[9],ref:r[10]}:null);
+  saveState();renderDashboard();notify('Sync complete!');
+}
+async function syncSheet(sheet,key,parser){
+  const res=await apiCall({action:'read',sheet});
+  if(!res||!res.success)return;
+  S[key]=res.data.slice(1).map(parser).filter(r=>r&&r.id);
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+// --- MEETING FEE HELPERS ---
+const MEETING_FEE=()=>S.meetingFee||2500;
+
+function getPaidSessions(memberId){
+  const paid=new Set();
+  S.transactions.filter(t=>t.type==='Income'&&t.category==='Meeting Fee'&&t.memberId===memberId).forEach(t=>{if(t.sessionId)paid.add(t.sessionId);});
+  return paid;
+}
+function getFeeSessions(){return S.sessions.filter(s=>s.type!=='Guest Session');}
+function getUnpaidSessions(memberId){const paid=getPaidSessions(memberId);return getFeeSessions().filter(s=>!paid.has(s.id));}
+function getMemberDue(memberId){return getUnpaidSessions(memberId).length*MEETING_FEE();}
+
+function markSessionPaid(memberId,sessionId){
+  const m=S.members.find(x=>x.id===memberId),s=S.sessions.find(x=>x.id===sessionId);if(!m||!s)return;
+  if(getPaidSessions(memberId).has(sessionId)){notify(m.name+' already paid for this session.','warning');return;}
+  const txn={id:uid(),type:'Income',amount:MEETING_FEE(),date:s.date,category:'Meeting Fee',subCat:'',memberId,sessionId,party:m.name,desc:'Meeting Fee - '+s.title,ref:''};
+  S.transactions.push(txn);saveState();renderDues();renderTransactions();renderMembers();
+  notify('Rs.'+MEETING_FEE().toLocaleString('en-IN')+' paid by '+m.name+' for "'+s.title+'"');
+  if(S.apiUrl)apiCall({action:'append',sheet:'Accounts',row:JSON.stringify([txn.id,txn.type,txn.amount,txn.date,txn.category,txn.subCat,txn.memberId,txn.sessionId,txn.party,txn.desc,txn.ref])});
+}
+
+function markAllPaidForSession(sessionId){
+  const s=S.sessions.find(x=>x.id===sessionId);if(!s)return;
+  const active=S.members.filter(m=>m.status==='Active');
+  const paid=getPaidSessionMembers(sessionId);
+  const unpaid=active.filter(m=>!paid.has(m.id));
+  if(!unpaid.length){notify('All members already paid for this session.');return;}
+  unpaid.forEach(m=>{
+    const txn={id:uid(),type:'Income',amount:MEETING_FEE(),date:s.date,category:'Meeting Fee',subCat:'',memberId:m.id,sessionId,party:m.name,desc:'Meeting Fee - '+s.title,ref:''};
+    S.transactions.push(txn);
+    if(S.apiUrl)apiCall({action:'append',sheet:'Accounts',row:JSON.stringify([txn.id,txn.type,txn.amount,txn.date,txn.category,txn.subCat,txn.memberId,txn.sessionId,txn.party,txn.desc,txn.ref])});
+  });
+  saveState();renderDues();renderTransactions();renderMembers();
+  notify('Meeting Fee collected from '+unpaid.length+' members for "'+s.title+'"');
+}
+
+function markAllPaidForMember(memberId){
+  const m=S.members.find(x=>x.id===memberId);if(!m)return;
+  const unpaid=getUnpaidSessions(memberId);
+  unpaid.forEach(s=>{
+    const txn={id:uid(),type:'Income',amount:MEETING_FEE(),date:s.date,category:'Meeting Fee',subCat:'',memberId,sessionId:s.id,party:m.name,desc:'Meeting Fee - '+s.title,ref:''};
+    S.transactions.push(txn);
+    if(S.apiUrl)apiCall({action:'append',sheet:'Accounts',row:JSON.stringify([txn.id,txn.type,txn.amount,txn.date,txn.category,txn.subCat,txn.memberId,txn.sessionId,txn.party,txn.desc,txn.ref])});
+  });
+  saveState();renderDues();renderTransactions();renderMembers();
+  notify('All '+unpaid.length+' sessions cleared for '+m.name);
+}
+
+function getPaidSessionMembers(sessionId){
+  const s=new Set();
+  S.transactions.filter(t=>t.category==='Meeting Fee'&&t.sessionId===sessionId).forEach(t=>s.add(t.memberId));
+  return s;
+}
+
+// --- ROLES ---
+function getRole(memberName){const matches=S.roles.filter(r=>r.name.toLowerCase()===memberName.toLowerCase());return matches.length?matches.map(r=>r.role).join(' & '):'Member';}
+
+function renderRoles(){
+  const grid=document.getElementById('roleBoardGrid');
+  if(!grid)return;
+  grid.innerHTML=S.roles.map(r=>`<div class="role-card"><div class="rc-icon">${r.icon}</div><div class="rc-role">${r.role}</div><div class="rc-name">${r.name}</div><div class="rc-term">Jul 2026 - Jun 2027</div></div>`).join('');
+  const tbody=document.getElementById('roleTableBody');
+  if(tbody)tbody.innerHTML=S.roles.map(r=>`<tr><td><strong>${r.icon} ${r.role}</strong></td><td>${r.name}</td><td style="color:var(--text-2)">${r.resp}</td></tr>`).join('');
+  renderRoleEditGrid();
+}
+
+function renderRoleEditGrid(){
+  const el=document.getElementById('roleEditGrid');if(!el)return;
+  el.innerHTML=S.roles.map((r,i)=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="font-size:16px;width:24px;text-align:center">${r.icon}</span><div style="width:180px;font-size:13px;font-weight:600;color:var(--text-2)">${r.role}</div><input class="form-control" id="roleInput_${i}" value="${r.name}" style="max-width:220px"></div>`).join('');
+}
+
+function saveRoles(){
+  S.roles.forEach((r,i)=>{const inp=document.getElementById('roleInput_'+i);if(inp)r.name=inp.value.trim()||r.name;});
+  saveState();renderRoles();notify('Role assignments saved!');
+}
+
+// --- MEMBERS ---
+const AVATAR_COLORS=['#1A3C5E','#2A7D4F','#C9902A','#8A3A8C','#1E6B6B','#9E3A3A','#3A6E9E','#7A5C2A'];
+
+function openAddMember(){
+  S.editMemberId=null;
+  document.getElementById('memberModalTitle').textContent='Add Member';
+  ['mName','mEmail','mPhone','mBusiness'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mStatus').value='Active';
+  document.getElementById('mJoin').value=new Date().toISOString().slice(0,10);
+  openModal('memberModal');
+}
+
+function openEditMember(id){
+  const m=S.members.find(x=>x.id===id);if(!m)return;
+  S.editMemberId=id;
+  document.getElementById('memberModalTitle').textContent='Edit Member';
+  document.getElementById('mName').value=m.name||'';
+  document.getElementById('mEmail').value=m.email||'';
+  document.getElementById('mPhone').value=m.phone||'';
+  document.getElementById('mBusiness').value=m.business||'';
+  document.getElementById('mJoin').value=m.joinDate||'';
+  document.getElementById('mStatus').value=m.status||'Active';
+  openModal('memberModal');
+}
+
+async function saveMember(){
+  const name=document.getElementById('mName').value.trim(),email=document.getElementById('mEmail').value.trim();
+  if(!name||!email){notify('Name and email are required.','error');return;}
+  const member={id:S.editMemberId||uid(),name,email,phone:document.getElementById('mPhone').value.trim(),business:document.getElementById('mBusiness').value.trim(),joinDate:document.getElementById('mJoin').value,status:document.getElementById('mStatus').value};
+  if(S.editMemberId){const i=S.members.findIndex(x=>x.id===S.editMemberId);if(i>=0)S.members[i]=member;}
+  else S.members.push(member);
+  saveState();closeModal('memberModal');renderMembers();notify('Member saved!');
+  if(S.apiUrl)await apiCall({action:'append',sheet:'Members',row:JSON.stringify([member.id,member.name,member.email,member.phone,member.business,member.joinDate,member.status])});
+}
+
+function deleteMember(id){
+  if(!confirm('Delete this member?'))return;
+  S.members=S.members.filter(x=>x.id!==id);saveState();renderMembers();notify('Deleted.');
+}
+
+function renderMembers(){
+  const search=(document.getElementById('memberSearch')?.value||'').toLowerCase();
+  const filter=document.getElementById('memberFilter')?.value||'';
+  let list=S.members.filter(m=>{
+    const ms=!search||m.name.toLowerCase().includes(search)||(m.email||'').toLowerCase().includes(search)||(m.business||'').toLowerCase().includes(search);
+    return ms&&(!filter||m.status===filter);
+  });
+  const tbody=document.getElementById('membersTbody');
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="8" style="color:var(--text-3);text-align:center;padding:20px">No members found.</td></tr>`;return;}
+  tbody.innerHTML=list.map((m,i)=>{
+    const ini=m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const color=AVATAR_COLORS[i%AVATAR_COLORS.length];
+    const forumRole=getRole(m.name);
+    const due=getMemberDue(m.id);
+    const unpaidCount=getUnpaidSessions(m.id).length;
+    const dueLabel=due===0?'All clear':'Rs.'+due.toLocaleString('en-IN')+' ('+unpaidCount+' sessions)';
+    return `<tr>
+      <td>${i+1}</td>
+      <td><div class="member-row"><div class="m-avatar" style="background:${color}">${ini}</div><div><div style="font-weight:600">${m.name}</div><div style="font-size:11px;color:var(--text-3)">${m.email}</div></div></div></td>
+      <td>${m.business||'—'}</td>
+      <td><span style="font-size:12px;color:var(--brand);font-weight:600">${forumRole}</span></td>
+      <td>${m.joinDate||'—'}</td>
+      <td><span class="badge ${due===0?'badge-paid':'badge-due'}">${dueLabel}</span></td>
+      <td><span class="badge ${m.status==='Active'?'badge-paid':m.status==='Inactive'?'badge-absent':'badge-pending'}">${m.status}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm" onclick="openEditMember('${m.id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteMember('${m.id}')" style="margin-left:4px">x</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// --- ATTENDANCE ---
+function populateAttSessionSelect(){
+  const sel=document.getElementById('attSession');if(!sel)return;
+  const cur=sel.value;
+  sel.innerHTML='<option value="">— Select Session —</option>'+[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<option value="${s.id}" ${s.id===cur?'selected':''}>${s.date} — ${s.title}</option>`).join('');
+}
+
+function renderAttendance(){
+  populateAttSessionSelect();
+  const sid=document.getElementById('attSession')?.value||'';
+  let recs=sid?S.attendance.filter(a=>a.sessionId===sid):S.attendance;
+  if(sid){
+    const total=S.members.filter(m=>m.status==='Active').length;
+    const present=recs.filter(a=>a.mode!=='Absent').length;
+    const rate=total?Math.round(present/total*100):0;
+    document.getElementById('att-rate').textContent=rate+'%';
+    document.getElementById('att-progress').style.width=rate+'%';
+    document.getElementById('att-summary').innerHTML=`<span style="color:var(--success)">Online: ${recs.filter(a=>a.mode==='Online').length}</span> &nbsp; <span style="color:var(--brand)">Offline: ${recs.filter(a=>a.mode==='Offline').length}</span> &nbsp; <span style="color:var(--danger)">Absent: ${recs.filter(a=>a.mode==='Absent').length}</span>`;
+    const s=S.sessions.find(x=>x.id===sid);if(s)document.getElementById('attTableTitle').textContent='Attendance - '+s.title;
+  }else{
+    document.getElementById('att-rate').textContent='—';
+    document.getElementById('att-progress').style.width='0';
+    document.getElementById('att-summary').textContent='Select a session to see summary.';
+    document.getElementById('attTableTitle').textContent='All Attendance Records';
+  }
+  const tbody=document.getElementById('attendanceTbody');
+  if(!recs.length){tbody.innerHTML=`<tr><td colspan="4" style="color:var(--text-3);text-align:center;padding:16px">No records.</td></tr>`;return;}
+  tbody.innerHTML=recs.map(a=>{
+    const m=S.members.find(x=>x.id===a.memberId),s=S.sessions.find(x=>x.id===a.sessionId);
+    const mc=a.mode==='Online'?'badge-online':a.mode==='Offline'?'badge-offline':'badge-absent';
+    return `<tr><td><strong>${m?m.name:a.memberId}</strong></td><td>${s?s.title:a.sessionId}</td><td>${a.date}</td><td><span class="badge ${mc}">${a.mode}</span></td></tr>`;
+  }).join('');
+}
+
+function openMarkAttendance(){
+  if(!S.sessions.length){notify('Add a session first!','warning');openModal('sessionModal');return;}
+  if(!S.members.length){notify('Add members first!','warning');return;}
+  const latest=[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date))[0];
+  document.getElementById('attDetailTitle').textContent='Mark Attendance - '+latest.title;
+  document.getElementById('attDetailContent').innerHTML=`
+    <div style="margin-bottom:10px"><label class="form-label">Session</label>
+      <select class="form-control" id="attMarkSession" onchange="refreshAttForm()">${[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<option value="${s.id}" ${s.id===latest.id?'selected':''}>${s.date} — ${s.title}</option>`).join('')}</select>
+    </div>
+    <div id="attMemberList">${buildAttMemberList(latest.id)}</div>`;
+  openModal('attDetailModal');
+}
+
+function buildAttMemberList(sid){
+  const existing={};S.attendance.filter(a=>a.sessionId===sid).forEach(a=>{existing[a.memberId]=a.mode;});
+  return S.members.filter(m=>m.status==='Active').map((m,i)=>{
+    const cur=existing[m.id]||'';const color=AVATAR_COLORS[i%AVATAR_COLORS.length];
+    const ini=m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+      <div class="member-row"><div class="m-avatar" style="background:${color}">${ini}</div><div><div style="font-weight:600;font-size:13px">${m.name}</div><div style="font-size:11px;color:var(--text-3)">${getRole(m.name)}</div></div></div>
+      <div class="att-btn-group" data-member="${m.id}">
+        <button class="att-btn online ${cur==='Online'?'active':''}" onclick="setAtt(this)">Online</button>
+        <button class="att-btn offline ${cur==='Offline'?'active':''}" onclick="setAtt(this)">Offline</button>
+        <button class="att-btn absent ${cur==='Absent'?'active':''}" onclick="setAtt(this)">Absent</button>
+      </div></div>`;
+  }).join('');
+}
+
+function refreshAttForm(){
+  const sid=document.getElementById('attMarkSession').value;
+  document.getElementById('attMemberList').innerHTML=buildAttMemberList(sid);
+  const s=S.sessions.find(x=>x.id===sid);
+  document.getElementById('attDetailTitle').textContent='Mark Attendance - '+(s?s.title:'');
+}
+
+function setAtt(btn){
+  const g=btn.closest('[data-member]');g.querySelectorAll('.att-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+}
+
+async function saveAttendance(){
+  const sid=document.getElementById('attMarkSession')?.value;if(!sid)return;
+  const session=S.sessions.find(s=>s.id===sid);
+  const date=session?session.date:new Date().toISOString().slice(0,10);
+  const newRecs=[];
+  document.querySelectorAll('#attMemberList [data-member]').forEach(g=>{
+    const memberId=g.dataset.member;
+    const ab=g.querySelector('.att-btn.active');
+    const mode=ab?(ab.classList.contains('online')?'Online':ab.classList.contains('offline')?'Offline':'Absent'):'Absent';
+    newRecs.push({id:uid(),memberId,sessionId:sid,date,mode});
+  });
+  S.attendance=S.attendance.filter(a=>a.sessionId!==sid);
+  S.attendance.push(...newRecs);
+  saveState();closeModal('attDetailModal');renderAttendance();notify('Attendance saved!');
+  if(S.apiUrl)for(const r of newRecs)await apiCall({action:'append',sheet:'Attendance',row:JSON.stringify([r.id,r.memberId,r.sessionId,r.date,r.mode])});
+}
+
+function exportAttendance(){
+  const rows=[['Member','Session','Date','Mode']];
+  S.attendance.forEach(a=>{const m=S.members.find(x=>x.id===a.memberId),s=S.sessions.find(x=>x.id===a.sessionId);rows.push([m?m.name:a.memberId,s?s.title:a.sessionId,a.date,a.mode]);});
+  downloadCSV(rows,'attendance.csv');
+}
+
+// --- SESSIONS ---
+function filterSessions(el,filter){
+  document.querySelectorAll('.chip[data-filter]').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');S.sessionFilter=filter;renderSessions();
+}
+
+async function saveSession(){
+  const title=document.getElementById('sTitle').value.trim(),date=document.getElementById('sDate').value;
+  if(!title||!date){notify('Title and date required.','error');return;}
+  const s={id:uid(),title,type:document.getElementById('sType').value,date,time:document.getElementById('sTime').value,venue:document.getElementById('sVenue').value.trim(),facilitator:document.getElementById('sFacilitator').value.trim(),desc:document.getElementById('sDesc').value.trim(),takeaway:document.getElementById('sTakeaway').value.trim()};
+  S.sessions.push(s);
+  S.calEvents.push({id:uid(),title:s.title,date:s.date,type:s.type,notes:s.venue});
+  saveState();closeModal('sessionModal');renderSessions();notify('Session added!');
+  if(S.apiUrl)await apiCall({action:'append',sheet:'Sessions',row:JSON.stringify([s.id,s.title,s.type,s.date,s.time,s.venue,s.facilitator,s.desc,s.takeaway])});
+}
+
+function renderSessions(){
+  const filter=S.sessionFilter;
+  let list=[...S.sessions].filter(s=>!filter||s.type===filter).sort((a,b)=>b.date.localeCompare(a.date));
+  const icons={'Brainstorming':'💡','Deep Dive':'🔬','Forum Meeting':'📋','Guest Session':'🎤','Workshop':'🛠'};
+  const bclass={'Brainstorming':'badge-brainstorm','Deep Dive':'badge-deepdive','Forum Meeting':'badge-offline','Guest Session':'badge-online','Workshop':'badge-pending'};
+  const el=document.getElementById('sessionsList');
+  if(!list.length){el.innerHTML=`<div style="color:var(--text-3);font-size:13px;padding:14px 0">No sessions found.</div>`;return;}
+  el.innerHTML=list.map(s=>{
+    const isFeeSession=s.type!=='Guest Session';
+    const active=S.members.filter(m=>m.status==='Active');
+    const paidCount=isFeeSession?active.filter(m=>getPaidSessions(m.id).has(s.id)).length:null;
+    const pct=isFeeSession&&active.length?Math.round(paidCount/active.length*100):null;
+    const feeBar=isFeeSession?`<div style="margin-top:10px;padding:10px 12px;background:var(--surface);border-radius:7px;display:flex;align-items:center;gap:14px">
+      <div style="flex:1"><div style="font-size:11px;color:var(--text-3);font-weight:600;margin-bottom:4px">MEETING FEE COLLECTION</div>
+        <div style="font-size:12px;color:var(--text-2)">${paidCount}/${active.length} members paid &bull; Rs.${(paidCount*MEETING_FEE()).toLocaleString('en-IN')} collected of Rs.${(active.length*MEETING_FEE()).toLocaleString('en-IN')}</div>
+        <div class="progress-bar" style="margin-top:5px"><div class="progress-fill" style="width:${pct}%;background:${pct===100?'var(--success)':'var(--gold)'}"></div></div>
+      </div>
+      <button class="btn btn-sm ${pct===100?'btn-success':''}" onclick="markAllPaidForSession('${s.id}')" ${pct===100?'disabled':''}>${pct===100?'All Paid':'Collect All'}</button>
+    </div>`:'';
+    return `<div class="session-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div style="flex:1">
+          <div style="font-size:11px;color:var(--text-3);margin-bottom:4px">${s.date}</div>
+          <h4>${icons[s.type]||'📌'} ${s.title}</h4>
+          <div class="session-meta">
+            <span class="badge ${bclass[s.type]||'badge-pending'}">${s.type}</span>
+            ${s.time?`<span>🕐 ${s.time}</span>`:''}
+            ${s.venue?`<span>📍 ${s.venue}</span>`:''}
+            ${s.facilitator?`<span>👤 ${s.facilitator}</span>`:''}
+          </div>
+          ${s.desc?`<p style="font-size:13px;color:var(--text-2);line-height:1.5;margin-bottom:6px">${s.desc}</p>`:''}
+          ${s.takeaway?`<div style="background:var(--gold-pale);border-left:3px solid var(--gold);padding:7px 10px;border-radius:0 6px 6px 0;font-size:12px;color:var(--text-2)"><strong style="color:var(--gold)">Key Takeaways:</strong> ${s.takeaway}</div>`:''}
+          ${feeBar}
+        </div>
+        <button class="btn btn-sm btn-danger" onclick="deleteSession('${s.id}')" style="flex-shrink:0;margin-left:14px">x</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteSession(id){if(!confirm('Delete this session?'))return;S.sessions=S.sessions.filter(x=>x.id!==id);saveState();renderSessions();notify('Session deleted.');}
+
+// --- CALENDAR ---
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function changeMonth(dir){
+  S.currentMonth+=dir;
+  if(S.currentMonth>11){S.currentMonth=0;S.currentYear++;}
+  if(S.currentMonth<0){S.currentMonth=11;S.currentYear--;}
+  renderCalendar();
+}
+
+function renderCalendar(){
+  document.getElementById('calMonthLabel').textContent=MONTHS[S.currentMonth]+' '+S.currentYear;
+  document.getElementById('calHeader').innerHTML=DAYS.map(d=>`<div class="cal-day-header">${d}</div>`).join('');
+  const first=new Date(S.currentYear,S.currentMonth,1).getDay();
+  const dim=new Date(S.currentYear,S.currentMonth+1,0).getDate();
+  const dip=new Date(S.currentYear,S.currentMonth,0).getDate();
+  const today=new Date();
+  let cells='';
+  for(let i=first-1;i>=0;i--)cells+=`<div class="cal-day other-month"><div class="day-num">${dip-i}</div></div>`;
+  for(let d=1;d<=dim;d++){
+    const ds=`${S.currentYear}-${String(S.currentMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isT=d===today.getDate()&&S.currentMonth===today.getMonth()&&S.currentYear===today.getFullYear();
+    const evs=S.calEvents.filter(e=>e.date===ds);
+    const evHtml=evs.map(e=>{const c=e.type==='Brainstorming'?'':e.type==='Deep Dive'?'deepdive':'meeting';return `<div class="cal-event ${c}" title="${e.title}">${e.title}</div>`;}).join('');
+    cells+=`<div class="cal-day ${isT?'today':''}" onclick="onDayClick('${ds}')"><div class="day-num">${d}</div>${evHtml}</div>`;
+  }
+  const total=Math.ceil((first+dim)/7)*7;let nxt=1;
+  for(let i=first+dim;i<total;i++)cells+=`<div class="cal-day other-month"><div class="day-num">${nxt++}</div></div>`;
+  document.getElementById('calBody').innerHTML=cells;
+  const todayStr=today.toISOString().slice(0,10);
+  const upcoming=[...S.calEvents].filter(e=>e.date>=todayStr).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+  const upEl=document.getElementById('upcomingList');
+  upEl.innerHTML=upcoming.length?upcoming.map(e=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--white);border:1px solid var(--border);border-radius:8px;margin-bottom:8px">
+    <div style="text-align:center;min-width:42px;background:var(--brand-pale);border-radius:7px;padding:5px 8px"><div style="font-size:18px;font-weight:700;color:var(--brand)">${e.date.slice(8)}</div><div style="font-size:10px;color:var(--text-3)">${MONTHS[parseInt(e.date.slice(5,7))-1].slice(0,3)}</div></div>
+    <div style="flex:1"><div style="font-weight:600;font-size:13px">${e.title}</div><div style="font-size:11px;color:var(--text-3)">${e.type}${e.notes?' · '+e.notes:''}</div></div>
+    <button class="btn btn-sm btn-danger" onclick="deleteCalEvent('${e.id}')">x</button>
+  </div>`).join(''):`<div style="color:var(--text-3);font-size:13px">No upcoming events.</div>`;
+}
+
+function onDayClick(ds){
+  const evs=S.calEvents.filter(e=>e.date===ds);
+  if(evs.length){alert(ds+'\n\n'+evs.map(e=>`• ${e.title} (${e.type})`).join('\n'));return;}
+  document.getElementById('evDate').value=ds;openModal('calModal');
+}
+
+async function saveCalEvent(){
+  const title=document.getElementById('evTitle').value.trim(),date=document.getElementById('evDate').value;
+  if(!title||!date){notify('Title and date required.','error');return;}
+  const ev={id:uid(),title,date,type:document.getElementById('evType').value,notes:document.getElementById('evNotes').value.trim()};
+  S.calEvents.push(ev);saveState();closeModal('calModal');renderCalendar();notify('Event added!');
+  document.getElementById('evTitle').value='';document.getElementById('evNotes').value='';
+  if(S.apiUrl)await apiCall({action:'append',sheet:'Calendar',row:JSON.stringify([ev.id,ev.title,ev.date,ev.type,ev.notes])});
+}
+
+function deleteCalEvent(id){S.calEvents=S.calEvents.filter(x=>x.id!==id);saveState();renderCalendar();notify('Event removed.');}
+
+// --- ACCOUNTS ---
+function renderAccounts(){
+  const locked=document.getElementById('accLockedView'),unlocked=document.getElementById('accUnlockedView');
+  if(S.finUnlocked){locked.style.display='none';unlocked.style.display='block';renderTransactions();}
+  else{locked.style.display='flex';unlocked.style.display='none';}
+}
+
+function handleTxCatChange(){
+  const cat=document.getElementById('txCategory').value;
+  document.getElementById('penaltyBlock').classList.toggle('show',cat==='Penalty');
+  document.getElementById('mfeeSessionBlock').classList.toggle('show',cat==='Meeting Fee');
+  if(cat==='Meeting Fee')document.getElementById('txAmount').value=MEETING_FEE();
+}
+
+function openTxnModal(){
+  if(!S.finUnlocked){notify('Please unlock Accounts first.','error');return;}
+  const mSel=document.getElementById('txMember');
+  mSel.innerHTML='<option value="">— Select member —</option>'+S.members.map(m=>`<option value="${m.id}">${m.name}${m.business?' ('+m.business+')':''}</option>`).join('');
+  const sSel=document.getElementById('txSessionLink');
+  sSel.innerHTML='<option value="">— Select session —</option>'+[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<option value="${s.id}">${s.date} — ${s.title}</option>`).join('');
+  document.getElementById('txDate').value=new Date().toISOString().slice(0,10);
+  document.getElementById('txAmount').value=MEETING_FEE();
+  document.getElementById('txDesc').value='';document.getElementById('txRef').value='';
+  document.getElementById('txType').value='Income';
+  document.getElementById('txCategory').value='Meeting Fee';
+  document.getElementById('penaltyBlock').classList.remove('show');
+  document.getElementById('mfeeSessionBlock').classList.add('show');
+  openModal('txnModal');
+}
+
+async function saveTransaction(){
+  if(!S.finUnlocked){notify('Accounts are locked.','error');return;}
+  const amount=parseFloat(document.getElementById('txAmount').value);
+  const date=document.getElementById('txDate').value;
+  if(!amount||!date){notify('Amount and date required.','error');return;}
+  const cat=document.getElementById('txCategory').value;
+  const sub=document.getElementById('txPenaltySub');
+  const otherInp=document.getElementById('txPenaltyOther');
+  let subCat='';
+  if(cat==='Penalty'){subCat=sub.value==='Any Other'?(otherInp.value.trim()||'Any Other'):sub.value;}
+  const memberId=document.getElementById('txMember').value;
+  const memberName=memberId?(S.members.find(x=>x.id===memberId)||{}).name||'':'';
+  const sessionId=document.getElementById('txSessionLink').value;
+  const txn={id:uid(),type:document.getElementById('txType').value,amount,date,category:cat,subCat,memberId,sessionId,party:memberName,desc:document.getElementById('txDesc').value.trim(),ref:document.getElementById('txRef').value.trim()};
+  S.transactions.push(txn);
+  saveState();closeModal('txnModal');renderTransactions();renderDues();renderMembers();notify('Transaction saved!');
+  if(S.apiUrl)await apiCall({action:'append',sheet:'Accounts',row:JSON.stringify([txn.id,txn.type,txn.amount,txn.date,txn.category,txn.subCat,txn.memberId,txn.sessionId,txn.party,txn.desc,txn.ref])});
+}
+
+function renderTransactions(){
+  if(!S.finUnlocked)return;
+  const tf=document.getElementById('txFilter')?.value||'';
+  const cf=document.getElementById('txCatFilter')?.value||'';
+  let list=[...S.transactions].filter(t=>(!tf||t.type===tf)&&(!cf||t.category===cf)).sort((a,b)=>b.date.localeCompare(a.date));
+  const income=S.transactions.filter(t=>t.type==='Income').reduce((s,t)=>s+t.amount,0);
+  const exp=S.transactions.filter(t=>t.type==='Expense').reduce((s,t)=>s+t.amount,0);
+  const mfee=S.transactions.filter(t=>t.category==='Meeting Fee').reduce((s,t)=>s+t.amount,0);
+  const bal=income-exp;
+  document.getElementById('acc-income').textContent='Rs.'+income.toLocaleString('en-IN');
+  document.getElementById('acc-expense').textContent='Rs.'+exp.toLocaleString('en-IN');
+  const bel=document.getElementById('acc-balance');
+  bel.textContent='Rs.'+bal.toLocaleString('en-IN');
+  bel.style.color=bal>=0?'var(--success)':'var(--danger)';
+  document.getElementById('acc-mfee').textContent='Rs.'+mfee.toLocaleString('en-IN');
+  const tbody=document.getElementById('txnTbody');
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="9" style="color:var(--text-3);text-align:center;padding:16px">No transactions.</td></tr>`;return;}
+  tbody.innerHTML=list.map(t=>{
+    const sName=t.sessionId?(S.sessions.find(x=>x.id===t.sessionId)||{}).title||'':'';
+    const catLabel=t.category==='Penalty'?`<span class="badge badge-penalty">Penalty</span>`:t.category==='Meeting Fee'?`<span class="badge badge-offline">Meeting Fee</span>`:t.category;
+    return `<tr>
+      <td>${t.date}</td>
+      <td><span class="badge ${t.type==='Income'?'badge-income':'badge-expense'}">${t.type}</span></td>
+      <td>${catLabel}</td>
+      <td style="color:var(--text-2);font-size:12px">${t.subCat||sName||'—'}</td>
+      <td>${t.party||'—'}</td>
+      <td>${t.desc||'—'}</td>
+      <td style="font-weight:700;color:${t.type==='Income'?'var(--success)':'var(--danger)'}">${t.type==='Income'?'+':'-'}Rs.${t.amount.toLocaleString('en-IN')}</td>
+      <td>${t.ref||'—'}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteTxn('${t.id}')">x</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteTxn(id){
+  if(!S.finUnlocked){notify('Accounts are locked.','error');return;}
+  S.transactions=S.transactions.filter(x=>x.id!==id);
+  saveState();renderTransactions();renderDues();renderMembers();notify('Deleted.');
+}
+
+function exportAccounts(){
+  const rows=[['Date','Type','Category','Sub-category','Member','Session','Description','Amount','Reference']];
+  S.transactions.forEach(t=>{const s=S.sessions.find(x=>x.id===t.sessionId);rows.push([t.date,t.type,t.category,t.subCat||'',t.party,s?s.title:'',t.desc,t.amount,t.ref]);});
+  downloadCSV(rows,'pun-intended-accounts.csv');
+}
+
+// --- DUES ---
+function renderDues(){
+  const active=S.members.filter(m=>m.status==='Active');
+  const withDue=active.filter(m=>getMemberDue(m.id)>0);
+  const allClear=active.filter(m=>getMemberDue(m.id)===0);
+  const totalDue=withDue.reduce((s,m)=>s+getMemberDue(m.id),0);
+  document.getElementById('due-count').textContent=withDue.length;
+  document.getElementById('due-total').textContent='Rs.'+totalDue.toLocaleString('en-IN');
+  document.getElementById('due-paid').textContent=allClear.length;
+  const el=document.getElementById('duesList');
+  if(!withDue.length){el.innerHTML=`<div style="padding:20px;text-align:center;color:var(--success);font-weight:600;font-size:15px">All members are up to date with meeting fees!</div>`;return;}
+
+  // Per-member cards with expandable breakdown
+  let html=withDue.map((m,i)=>{
+    const ini=m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const color=AVATAR_COLORS[i%AVATAR_COLORS.length];
+    const due=getMemberDue(m.id);
+    const unpaid=getUnpaidSessions(m.id);
+    const bdId='bd_'+m.id;
+    const rows=unpaid.map(s=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+      <div style="font-size:12px;color:var(--text-2)">${s.date} — ${s.title}</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:12px;font-weight:700;color:var(--danger)">Rs.${MEETING_FEE().toLocaleString('en-IN')}</span>
+        <button class="btn btn-sm btn-success" onclick="markSessionPaid('${m.id}','${s.id}')">Mark Paid</button>
+      </div>
+    </div>`).join('');
+    return `<div class="due-card">
+      <div class="due-card-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="m-avatar" style="background:${color};width:36px;height:36px">${ini}</div>
+          <div><div style="font-weight:700;font-size:14px">${m.name}</div><div style="font-size:12px;color:var(--text-3)">${m.email}${m.business?' · '+m.business:''}</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="text-align:right">
+            <div style="font-weight:700;color:var(--danger);font-size:16px">Rs.${due.toLocaleString('en-IN')}</div>
+            <div style="font-size:11px;color:var(--text-3)">${unpaid.length} session${unpaid.length!==1?'s':''} unpaid</div>
+          </div>
+          <button class="btn btn-sm" onclick="document.getElementById('${bdId}').classList.toggle('show')">Breakdown</button>
+          <button class="btn btn-sm" onclick="openNotifModal('${m.id}')">Notify</button>
+        </div>
+      </div>
+      <div id="${bdId}" class="cat-sub" style="border-radius:0;border-left:none;border-right:none;border-bottom:none;margin:0">
+        <div style="font-size:11px;font-weight:700;color:var(--text-3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Unpaid sessions</div>
+        ${rows}
+        <div style="margin-top:10px"><button class="btn btn-success btn-sm" onclick="markAllPaidForMember('${m.id}')">Mark All Sessions Paid</button></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Session-level quick collect panel
+  const feeSessions=getFeeSessions().sort((a,b)=>b.date.localeCompare(a.date));
+  if(feeSessions.length){
+    html+=`<div style="margin-top:20px" class="card">
+      <div class="card-header"><h3>Quick Collect — By Session</h3></div>
+      <div class="card-body">
+        <p style="font-size:12px;color:var(--text-3);margin-bottom:12px">Mark all active members as paid for a session in one click.</p>
+        ${feeSessions.map(s=>{
+          const active2=S.members.filter(m=>m.status==='Active');
+          const paidCount=active2.filter(m=>getPaidSessions(m.id).has(s.id)).length;
+          const pct=active2.length?Math.round(paidCount/active2.length*100):0;
+          return `<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)">
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:13px">${s.date} — ${s.title}</div>
+              <div style="font-size:11px;color:var(--text-3);margin-top:3px">${paidCount}/${active2.length} paid &bull; Rs.${(paidCount*MEETING_FEE()).toLocaleString('en-IN')} of Rs.${(active2.length*MEETING_FEE()).toLocaleString('en-IN')} collected &bull; ${pct}%</div>
+              <div class="progress-bar" style="margin-top:4px"><div class="progress-fill" style="width:${pct}%;background:${pct===100?'var(--success)':'var(--gold)'}"></div></div>
+            </div>
+            <button class="btn btn-sm ${pct===100?'btn-success':''}" onclick="markAllPaidForSession('${s.id}')" ${pct===100?'disabled':''}>${pct===100?'All Paid':'Collect All'}</button>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+  el.innerHTML=html;
+}
+
+function openNotifModal(memberId){
+  const m=S.members.find(x=>x.id===memberId);if(!m)return;
+  const due=getMemberDue(m.id);
+  const unpaid=getUnpaidSessions(m.id);
+  const sessionList=unpaid.map(s=>'  - '+s.date+' — '+s.title).join('\n');
+  document.getElementById('notifTo').value=m.email;
+  document.getElementById('notifSubject').value='Reminder: Meeting Fee Due — Pun Intended';
+  document.getElementById('notifMsg').value=`Dear ${m.name},\n\nYour meeting fee of Rs.${due.toLocaleString('en-IN')} (Rs.${MEETING_FEE().toLocaleString('en-IN')} x ${unpaid.length} session${unpaid.length!==1?'s':''}) is pending for:\n\n${sessionList}\n\nPlease settle at your earliest convenience.\n\nRegards,\nYash Jhawar\nFinance Chair, Pun Intended`;
+  document.getElementById('notifModal').dataset.memberId=memberId;
+  openModal('notifModal');
+}
+
+async function sendNotification(){
+  const to=document.getElementById('notifTo').value,subject=document.getElementById('notifSubject').value,body=document.getElementById('notifMsg').value;
+  if(!S.apiUrl){notify('Configure Google Sheets first to send emails.','error');return;}
+  const res=await apiCall({action:'sendMail',to,subject,body});
+  if(res&&res.success){notify('Notification sent to '+to);closeModal('notifModal');}
+  else notify('Failed to send.','error');
+}
+
+function notifyAllDue(){
+  const active=S.members.filter(m=>m.status==='Active');
+  const withDue=active.filter(m=>getMemberDue(m.id)>0);
+  if(!withDue.length){notify('No outstanding dues!');return;}
+  if(!confirm(`Send due notices to ${withDue.length} members?`))return;
+  withDue.forEach(m=>{
+    const due=getMemberDue(m.id);
+    const unpaid=getUnpaidSessions(m.id);
+    const sessionList=unpaid.map(s=>'  - '+s.date+' — '+s.title).join('\n');
+    const body=`Dear ${m.name},\n\nYour meeting fee of Rs.${due.toLocaleString('en-IN')} is pending for:\n\n${sessionList}\n\nPlease settle at the earliest.\n\nRegards,\nYash Jhawar\nFinance Chair, Pun Intended`;
+    if(S.apiUrl)apiCall({action:'sendMail',to:m.email,subject:'[Pun Intended] Meeting Fee Reminder',body});
+  });
+  notify('Notified '+withDue.length+' members!');
+}
+
+// --- DASHBOARD ---
+function renderDashboard(){
+  const active=S.members.filter(m=>m.status==='Active').length;
+  const income=S.transactions.filter(t=>t.type==='Income').reduce((s,t)=>s+t.amount,0);
+  const totalDue=S.members.filter(m=>m.status==='Active').reduce((s,m)=>s+getMemberDue(m.id),0);
+  document.getElementById('dash-members').textContent=active;
+  document.getElementById('dash-collected').textContent='Rs.'+income.toLocaleString('en-IN');
+  document.getElementById('dash-dues').textContent='Rs.'+totalDue.toLocaleString('en-IN');
+  document.getElementById('dash-sessions').textContent=S.sessions.length;
+  const recentAtt=[...S.attendance].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  const attEl=document.getElementById('dash-att-list');
+  attEl.innerHTML=recentAtt.length?recentAtt.map(a=>{
+    const m=S.members.find(x=>x.id===a.memberId),s=S.sessions.find(x=>x.id===a.sessionId);
+    const mc=a.mode==='Online'?'badge-online':a.mode==='Offline'?'badge-offline':'badge-absent';
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><div style="font-size:13px"><strong>${m?m.name:'?'}</strong> <span style="color:var(--text-3);font-size:11px">— ${s?s.title:''}</span></div><span class="badge ${mc}">${a.mode}</span></div>`;
+  }).join(''):`<div style="color:var(--text-3);font-size:13px">No records yet.</div>`;
+  const todayStr=new Date().toISOString().slice(0,10);
+  const upcoming=[...S.calEvents].filter(e=>e.date>=todayStr).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
+  const evEl=document.getElementById('dash-events-list');
+  evEl.innerHTML=upcoming.length?upcoming.map(e=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
+    <div style="min-width:36px;text-align:center;background:var(--brand-pale);border-radius:5px;padding:3px 5px"><div style="font-size:14px;font-weight:700;color:var(--brand)">${e.date.slice(8)}</div><div style="font-size:9px;color:var(--text-3)">${MONTHS[parseInt(e.date.slice(5,7))-1].slice(0,3)}</div></div>
+    <div style="flex:1;font-size:13px"><strong>${e.title}</strong><div style="font-size:11px;color:var(--text-3)">${e.type}</div></div>
+  </div>`).join(''):`<div style="color:var(--text-3);font-size:13px">No upcoming events.</div>`;
+  const dueM=S.members.filter(m=>m.status==='Active'&&getMemberDue(m.id)>0).slice(0,5);
+  const dueEl=document.getElementById('dash-due-list');
+  dueEl.innerHTML=dueM.length?dueM.map(m=>{
+    const due=getMemberDue(m.id);const unpaid=getUnpaidSessions(m.id).length;
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
+      <div><strong style="font-size:13px">${m.name}</strong> <span style="font-size:11px;color:var(--text-3)">${unpaid} session${unpaid!==1?'s':''} unpaid</span></div>
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-weight:700;color:var(--danger)">Rs.${due.toLocaleString('en-IN')}</span><button class="btn btn-sm" onclick="openNotifModal('${m.id}')">Notify</button></div>
+    </div>`;
+  }).join(''):`<div style="color:var(--success);font-size:13px;font-weight:600">All members are up to date!</div>`;
+}
+
+// --- SETTINGS ---
+function renderSettings(){
+  document.getElementById('setForumName').value=S.forumName||'Pun Intended';
+  document.getElementById('setAdminEmail').value=S.adminEmail||'';
+  document.getElementById('setFee').value=S.meetingFee||2500;
+  document.getElementById('setApiUrl').value=S.apiUrl||'';
+  const cs=document.getElementById('connStatus');
+  cs.textContent=S.apiUrl?'Connected (URL configured)':'Not configured';
+  cs.style.color=S.apiUrl?'var(--success)':'var(--warning)';
+  renderRoleEditGrid();
+}
+
+function saveSettings(){
+  S.forumName=document.getElementById('setForumName').value.trim()||'Pun Intended';
+  S.adminEmail=document.getElementById('setAdminEmail').value.trim();
+  S.meetingFee=parseFloat(document.getElementById('setFee').value)||2500;
+  S.apiUrl=document.getElementById('setApiUrl').value.trim();
+  saveState();notify('Settings saved!');renderSettings();
+}
+
+async function testConnection(){
+  S.apiUrl=document.getElementById('setApiUrl').value.trim();
+  if(!S.apiUrl){notify('Enter API URL first.','error');return;}
+  notify('Testing...','warning');
+  const res=await apiCall({action:'ping'});
+  if(res&&res.success){notify('Connected!');document.getElementById('connStatus').textContent='Connected';document.getElementById('connStatus').style.color='var(--success)';}
+  else notify('Connection failed.','error');
+}
+
+function saveConfig(){
+  S.apiUrl=document.getElementById('cfApiUrl').value.trim();
+  S.forumName=document.getElementById('cfForumName').value.trim()||'Pun Intended';
+  saveState();closeModal('configModal');notify('Configuration saved! Click Sync to load data.');
+}
+
+// --- UTILS ---
+function copyScript(){navigator.clipboard.writeText(APPS_SCRIPT);notify('Script copied!');}
+
+function downloadCSV(rows,filename){
+  const csv=rows.map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=filename;a.click();
+}
+
+function exportAll(){
+  downloadCSV([['Type','ID','Name/Title','Date','Details']].concat(
+    S.members.map(m=>['Member',m.id,m.name,m.joinDate,m.email+' · '+m.business]),
+    S.sessions.map(s=>['Session',s.id,s.title,s.date,s.type]),
+    S.transactions.map(t=>['Transaction',t.id,t.party,t.date,t.type+' Rs.'+t.amount])
+  ),'pun-intended-data.csv');
+}
+
+function clearLocalData(){if(!confirm('Clear ALL local data?'))return;localStorage.removeItem('punIntended_v3');loadState();notify('Local data cleared.','warning');}
+
+
+// ══════════════════════════════════════════
+// AUTH — LOGIN / REGISTER
+// ══════════════════════════════════════════
+
+function switchLoginTab(tab) {
+  ['login','register'].forEach(t => {
+    document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('active', t===tab);
+    document.getElementById('section'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('active', t===tab);
+  });
+  ['loginError','registerError','registerSuccess'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display='none'; });
+}
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pwd   = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginError');
+  errEl.style.display='none';
+  if (!email || !pwd) { errEl.textContent='Please enter email and password.'; errEl.style.display='block'; return; }
+  const users = S.users || [];
+  const user = users.find(u => u.email.toLowerCase()===email);
+  if (!user) { errEl.textContent='No account found. Please create an account first.'; errEl.style.display='block'; return; }
+  if (user.password !== encode64(pwd)) { errEl.textContent='Incorrect password. Please try again.'; errEl.style.display='block'; return; }
+  S.currentUser = user;
+  saveState();
+  bootApp();
+}
+
+function doRegister() {
+  const name     = document.getElementById('regName').value.trim();
+  const email    = document.getElementById('regEmail').value.trim().toLowerCase();
+  const phone    = document.getElementById('regPhone').value.trim();
+  const business = document.getElementById('regBusiness').value.trim();
+  const pwd      = document.getElementById('regPassword').value;
+  const confirm  = document.getElementById('regConfirm').value;
+  const errEl    = document.getElementById('registerError');
+  const okEl     = document.getElementById('registerSuccess');
+  errEl.style.display='none'; okEl.style.display='none';
+  if (!name || !email) { errEl.textContent='Full name and email are required.'; errEl.style.display='block'; return; }
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(email)) { errEl.textContent='Please enter a valid email address.'; errEl.style.display='block'; return; }
+  if (!pwd || pwd.length < 6) { errEl.textContent='Password must be at least 6 characters.'; errEl.style.display='block'; return; }
+  if (pwd !== confirm) { errEl.textContent='Passwords do not match.'; errEl.style.display='block'; return; }
+  if (!S.users) S.users = [];
+  if (S.users.find(u => u.email.toLowerCase()===email)) { errEl.textContent='An account with this email already exists.'; errEl.style.display='block'; return; }
+  const newUser = { id: uid(), name, email, phone, business, password: encode64(pwd), joinDate: new Date().toISOString().slice(0,10), status:'Active' };
+  S.users.push(newUser);
+  if (!S.members.find(m => m.email.toLowerCase()===email)) {
+    S.members.push({ id: uid(), name, email, phone, business, joinDate: newUser.joinDate, status:'Active' });
+  }
+  saveState();
+  okEl.textContent = 'Account created successfully! Signing you in...';
+  okEl.style.display = 'block';
+  ['regName','regEmail','regPhone','regBusiness','regPassword','regConfirm'].forEach(id => document.getElementById(id).value='');
+  setTimeout(() => { S.currentUser = newUser; saveState(); bootApp(); }, 1400);
+}
+
+function doLogout() {
+  S.currentUser = null;
+  saveState();
+  closeUserMenu();
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginEmail').value='';
+  document.getElementById('loginPassword').value='';
+  document.getElementById('loginError').style.display='none';
+}
+
+function bootApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  updateSidebarUser();
+  renderDashboard();
+  renderCalendar();
+  closeUserMenu();
+}
+
+function updateSidebarUser() {
+  const u = S.currentUser; if (!u) return;
+  const ini = u.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const forumRole = getRole(u.name);
+  document.getElementById('sidebarAvatar').textContent = ini;
+  document.getElementById('sidebarUserName').textContent = u.name;
+  document.getElementById('sidebarUserRole').textContent = forumRole !== 'Member' ? forumRole : 'Member';
+  document.getElementById('menuUserName').textContent = u.name;
+  document.getElementById('menuUserEmail').textContent = u.email;
+  document.getElementById('menuUserRole').textContent = forumRole;
+}
+
+function showUserMenu() {
+  const menu = document.getElementById('userMenu');
+  menu.style.display = menu.style.display==='none' ? 'block' : 'none';
+}
+
+function closeUserMenu() {
+  const menu = document.getElementById('userMenu'); if (menu) menu.style.display='none';
+}
+
+document.addEventListener('click', e => {
+  const area = document.getElementById('sidebarUserArea');
+  const menu = document.getElementById('userMenu');
+  if (area && menu && !area.contains(e.target) && !menu.contains(e.target)) menu.style.display='none';
+});
+
+function openEditProfile() {
+  closeUserMenu();
+  const u = S.currentUser; if (!u) return;
+  document.getElementById('epName').value = u.name||'';
+  document.getElementById('epEmail').value = u.email||'';
+  document.getElementById('epPhone').value = u.phone||'';
+  document.getElementById('epBusiness').value = u.business||'';
+  document.getElementById('epNewPwd').value='';
+  document.getElementById('epConfirmPwd').value='';
+  document.getElementById('epError').style.display='none';
+  openModal('editProfileModal');
+}
+
+function saveProfile() {
+  const u = S.currentUser; if (!u) return;
+  const name = document.getElementById('epName').value.trim();
+  const phone = document.getElementById('epPhone').value.trim();
+  const business = document.getElementById('epBusiness').value.trim();
+  const newPwd = document.getElementById('epNewPwd').value;
+  const cfmPwd = document.getElementById('epConfirmPwd').value;
+  const errEl = document.getElementById('epError'); errEl.style.display='none';
+  if (!name) { errEl.textContent='Name cannot be empty.'; errEl.style.display='block'; return; }
+  if (newPwd && newPwd.length < 6) { errEl.textContent='Password must be at least 6 characters.'; errEl.style.display='block'; return; }
+  if (newPwd && newPwd !== cfmPwd) { errEl.textContent='Passwords do not match.'; errEl.style.display='block'; return; }
+  u.name=name; u.phone=phone; u.business=business;
+  if (newPwd) u.password = encode64(newPwd);
+  if (S.users) { const ui=S.users.findIndex(x=>x.id===u.id); if(ui>=0) S.users[ui]=u; }
+  const mi=S.members.findIndex(m=>m.email.toLowerCase()===u.email.toLowerCase());
+  if (mi>=0) { S.members[mi].name=name; S.members[mi].phone=phone; S.members[mi].business=business; }
+  S.currentUser=u; saveState(); closeModal('editProfileModal'); updateSidebarUser(); renderMembers(); notify('Profile updated!');
+}
+
+// Simple password encoding (not crypto — for local storage only)
+function encode64(str) {
+  try { return btoa(unescape(encodeURIComponent(str))); } catch(e) { return str; }
+}
+
+// --- INIT ---
+loadState();
+
+if(!S.members.length){
+  S.members=[
+    {id:'m1',name:'Saket Singh',email:'saket@example.com',phone:'+91 98001 11111',business:'Singh Ventures',joinDate:'2023-04-01',status:'Active'},
+    {id:'m2',name:'Rahul Agrawal',email:'rahul@example.com',phone:'+91 98001 22222',business:'Agrawal Enterprises',joinDate:'2023-04-01',status:'Active'},
+    {id:'m3',name:'Yash Jhawar',email:'yash@example.com',phone:'+91 98001 33333',business:'Jhawar Group',joinDate:'2023-04-01',status:'Active'},
+    {id:'m4',name:'Bhavya Rajgarhia',email:'bhavya@example.com',phone:'+91 98001 44444',business:'Rajgarhia Industries',joinDate:'2023-06-01',status:'Active'},
+    {id:'m5',name:'Akash Adukia',email:'akash@example.com',phone:'+91 98001 55555',business:'Adukia & Co.',joinDate:'2023-06-01',status:'Active'},
+
+  ];
+  S.sessions=[
+    {id:'s1',title:'Inaugural Forum Meeting',type:'Forum Meeting',date:'2026-07-05',time:'10:00',venue:'Hotel Crown, Ranchi',facilitator:'Saket Singh',desc:'Inaugural session for the 2026-27 term.',takeaway:'Set quarterly themes: Growth, Innovation, Legacy, Celebration.'},
+    {id:'s2',title:'Scaling Without Burning Out',type:'Deep Dive',date:'2026-08-12',time:'11:00',venue:'Online',facilitator:'Yash Jhawar',desc:'Deep dive on scaling business sustainably.',takeaway:'Systems first, people second, scaling third.'},
+    {id:'s3',title:'Breaking Into New Markets',type:'Brainstorming',date:'2026-09-10',time:'09:30',venue:'Hotel Radisson, Ranchi',facilitator:'Rahul Agrawal',desc:'Collaborative brainstorm on entering new geographies.',takeaway:'Three viable expansion ideas shortlisted.'},
+  ];
+  S.calEvents=[
+    {id:'e1',title:'Inaugural Meeting',date:'2026-07-05',type:'Forum Meeting',notes:'Hotel Crown'},
+    {id:'e2',title:'Deep Dive: Scaling',date:'2026-08-12',type:'Deep Dive',notes:'Online'},
+    {id:'e3',title:'Brainstorm: New Markets',date:'2026-09-10',type:'Brainstorming',notes:'Hotel Radisson'},
+    {id:'e4',title:'Forum Meeting Q2',date:'2026-10-14',type:'Forum Meeting',notes:'TBD'},
+    {id:'e5',title:'Annual Retreat',date:'2026-12-20',type:'Social',notes:'Corbett — Bhavya Rajgarhia to plan'},
+  ];
+  S.attendance=[
+    {id:'a1',memberId:'m1',sessionId:'s1',date:'2026-07-05',mode:'Offline'},
+    {id:'a2',memberId:'m2',sessionId:'s1',date:'2026-07-05',mode:'Offline'},
+    {id:'a3',memberId:'m3',sessionId:'s1',date:'2026-07-05',mode:'Offline'},
+    {id:'a4',memberId:'m4',sessionId:'s1',date:'2026-07-05',mode:'Online'},
+    {id:'a5',memberId:'m5',sessionId:'s1',date:'2026-07-05',mode:'Absent'},
+    {id:'a6',memberId:'m4',sessionId:'s1',date:'2026-07-05',mode:'Offline'},
+  ];
+  // Only a few members have paid meeting fees (for demo)
+  S.transactions=[
+    {id:'t1',type:'Income',amount:2500,date:'2026-07-05',category:'Meeting Fee',subCat:'',memberId:'m1',sessionId:'s1',party:'Saket Singh',desc:'Meeting Fee - Inaugural Forum Meeting',ref:''},
+    {id:'t2',type:'Income',amount:2500,date:'2026-07-05',category:'Meeting Fee',subCat:'',memberId:'m2',sessionId:'s1',party:'Rahul Agrawal',desc:'Meeting Fee - Inaugural Forum Meeting',ref:''},
+    {id:'t3',type:'Income',amount:2500,date:'2026-07-05',category:'Meeting Fee',subCat:'',memberId:'m3',sessionId:'s1',party:'Yash Jhawar',desc:'Meeting Fee - Inaugural Forum Meeting',ref:''},
+    {id:'t4',type:'Income',amount:500,date:'2026-07-05',category:'Penalty',subCat:'Absent',memberId:'m5',sessionId:'s1',party:'Akash Adukia',desc:'Penalty - Absent from Inaugural Meeting',ref:''},
+    {id:'t5',type:'Expense',amount:18000,date:'2026-07-05',category:'Venue',subCat:'',memberId:'',sessionId:'s1',party:'Hotel Crown',desc:'Venue - Inaugural Meeting',ref:'INV-HC-01'},
+    {id:'t6',type:'Expense',amount:10000,date:'2026-07-05',category:'Catering',subCat:'',memberId:'',sessionId:'s1',party:'Hotel Crown',desc:'Catering - Inaugural Meeting',ref:'INV-HC-02'},
+  ];
+  saveState();
+}
+
+// Check if already logged in (persisted session)
+if (S.currentUser) {
+  bootApp();
+} else {
+  // Show login screen — app body hidden behind it naturally
+}
+</script>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal-overlay" id="editProfileModal">
+  <div class="modal">
+    <div class="modal-header"><h3>Edit Profile</h3><button class="modal-close" onclick="closeModal('editProfileModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="two-col">
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" id="epName"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="epEmail" type="email" readonly style="background:var(--surface);color:var(--text-3)"></div>
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="epPhone"></div>
+        <div class="form-group"><label class="form-label">Business</label><input class="form-control" id="epBusiness"></div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:4px">
+        <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:10px">Change Password</div>
+        <div class="two-col">
+          <div class="form-group"><label class="form-label">New Password</label><input class="form-control" id="epNewPwd" type="password" placeholder="Leave blank to keep current"></div>
+          <div class="form-group"><label class="form-label">Confirm Password</label><input class="form-control" id="epConfirmPwd" type="password"></div>
+        </div>
+      </div>
+      <div id="epError" style="color:var(--danger);font-size:12px;margin-top:4px;display:none"></div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal('editProfileModal')">Cancel</button><button class="btn btn-primary" onclick="saveProfile()">Save Changes</button></div>
+  </div>
+</div>
+
+</body>
+</html>
